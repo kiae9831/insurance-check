@@ -846,6 +846,7 @@
             <!-- 제출 CTA 버튼 -->
             <button
               type="submit"
+              id="submitBtn"
               class="w-full rounded-[16px] bg-tossBlue hover:bg-tossBlueDark active:scale-[0.99] transition-all py-4 px-5 text-center text-base font-extrabold text-white shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>무료 보험 점검 · 숨은 보험금 확인 신청</span>
@@ -924,6 +925,9 @@
 
   <!-- 인터랙션 및 상태 관리 스크립트 -->
   <script>
+    // ★ 1단계에서 발급받은 구글 Apps Script 웹 앱 URL을 아래 큰따옴표 안에 붙여넣으세요.
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyx8Abs0P8yUExgqdDLiwQk_HQ4bIEW4CPox-00m4Ax4RtAecETFZkk3NtBnw9g6Tl4/exec";
+
     // 사용자 선택 상태 저장 객체
     const quizData = {
       currentStep: 1,
@@ -1220,13 +1224,15 @@
     }
 
     /**
-     * 상담 신청 폼 제출 및 확인 모달 처리
+     * 상담 신청 폼 제출 -> 구글 시트 전송 및 확인 모달 처리
      */
     const consultForm = document.getElementById('consultApplyForm');
     if (consultForm) {
-      consultForm.addEventListener('submit', function (e) {
+      consultForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         hideApplyError();
+
+        const submitBtn = document.getElementById('submitBtn');
 
         try {
           const name = document.getElementById('applicantName').value.trim();
@@ -1254,6 +1260,28 @@
             return;
           }
 
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+          }
+
+          if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://')) {
+            await fetch(GOOGLE_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                name,
+                phone,
+                consultType,
+                ageLabel: quizData.ageLabel,
+                premiumLabel: quizData.premiumLabel,
+                focusLabel: quizData.focusLabel,
+                question
+              })
+            });
+          }
+
           const summaryBox = document.getElementById('submittedInfoSummary');
           if (summaryBox) {
             summaryBox.innerHTML = `
@@ -1269,6 +1297,11 @@
         } catch (err) {
           console.error(err);
           showApplyError('접수 중 오류가 발생했습니다. 다시 시도해 주세요.');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-70');
+          }
         }
       });
     }
