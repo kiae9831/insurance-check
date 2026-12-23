@@ -928,14 +928,13 @@
 
       const contactMethod = document.querySelector('input[name="contactMethod"]:checked').value;
       const payload = {
-        userName: document.getElementById("userName").value.trim(),
-        userPhone: document.getElementById("userPhone").value.trim(),
-        contactMethod,
+        name: document.getElementById("userName").value.trim(),
+        phone: document.getElementById("userPhone").value.trim(),
+        consultType: contactMethod,
+        ageLabel: selections.ageLabel,
+        premiumLabel: selections.budgetLabel,
+        focusLabel: selections.topicLabel,
         question: document.getElementById("userQuestion").value.trim(),
-        age: selections.ageLabel,
-        budget: selections.budgetLabel,
-        topic: selections.topicLabel,
-        submittedAt: new Date().toISOString(),
       };
 
       submitBtn.disabled = true;
